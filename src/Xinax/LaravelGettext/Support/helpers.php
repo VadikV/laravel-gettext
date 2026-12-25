@@ -23,7 +23,7 @@ if (!function_exists('_i')) {
              *
              * @see https://github.com/symfony/symfony/issues/13483
              */
-            return $message;
+            $translation = $message;
         }
 
         if ($args === null) {
@@ -99,7 +99,7 @@ if (!function_exists('_n')) {
         if (isset($args) && !is_array($args)) {
             $args = array_slice(func_get_args(), 3);
         }
-        return vsprintf($message, $args);
+        return $args ? vsprintf($message, $args) : $message;
     }
 }
 
@@ -123,8 +123,8 @@ if (!function_exists('_s')) {
         $message = $translator->getTranslator()->translatePluralInline($message, $count);
 
         if (isset($args) && !is_array($args)) {
-            $args = array_slice(func_get_args(), 3);
+            $args = array_slice(func_get_args(), 2);
         }
-        return vsprintf($message, $args);
+        return $args ? vsprintf($message, $args) : $message;
     }
 }

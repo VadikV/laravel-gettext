@@ -13,9 +13,17 @@
 
 APCU extension installed  - http://php.net/manual/en/book.apcu.php
 
-If the APCU php extension is installed, the library will use the memory to cache the loaded translation to avoid having to parse the translation file (mo/po) at each request.
+With the symfony handler the library can keep the loaded translations in memory to avoid having to parse the translation file (mo/po) at each request.
+
+The cache is disabled by default. To enable it, install the extension and set the option in ```config/laravel-gettext.php```:
+
+```php
+    'apcu-cache' => true,
+```
 
 The cache is automatically invalidated when there is a change in the translation file.
+
+> Before 8.6 the cache was enabled automatically whenever the extension was installed.
 
 
 ##### 1.1.2 gettext

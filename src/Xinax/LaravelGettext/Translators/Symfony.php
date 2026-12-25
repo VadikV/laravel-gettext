@@ -103,10 +103,18 @@ class Symfony extends BaseTranslator
      */
     protected function createTranslator(): SymfonyTranslator
     {
+        $moLoader = new MoFileLoader();
+        $poLoader = new PoFileLoader();
+
+        if ($this->configuration->isApcuCacheEnabled()) {
+            $moLoader = new ApcuFileCacheLoader($moLoader);
+            $poLoader = new ApcuFileCacheLoader($poLoader);
+        }
+
         $translator = new SymfonyTranslator($this->configuration->getLocale());
         $translator->setFallbackLocales([$this->configuration->getFallbackLocale()]);
-        $translator->addLoader('mo', new ApcuFileCacheLoader(new MoFileLoader()));
-        $translator->addLoader('po', new ApcuFileCacheLoader(new PoFileLoader()));
+        $translator->addLoader('mo', $moLoader);
+        $translator->addLoader('po', $poLoader);
 
         return $translator;
     }

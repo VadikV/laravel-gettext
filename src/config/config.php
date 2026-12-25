@@ -143,6 +143,12 @@ return [
     'custom-locale' => false,
 
     /**
+     * Keep parsed translation files in APCu instead of parsing them at each request.
+     * Only for the symfony handler. Has no effect if the APCu extension is not installed.
+     */
+    'apcu-cache' => false,
+
+    /**
      * The keywords list used by poedit to search the strings to be translated
      *
      * The "_", "__" and "gettext" are singular translation functions

@@ -99,6 +99,11 @@ class Config
     protected string $handler = 'symfony';
 
     /**
+     * Keep parsed translation files in APCu
+     */
+    protected bool $apcuCache = false;
+
+    /**
      * @return string
      */
     public function getRelativePath(): string
@@ -543,5 +548,17 @@ class Config
         return empty($this->handler)
             ? 'symfony'
             : $this->handler;
+    }
+
+    public function isApcuCacheEnabled(): bool
+    {
+        return $this->apcuCache;
+    }
+
+    public function setApcuCache(bool $apcuCache): static
+    {
+        $this->apcuCache = $apcuCache;
+
+        return $this;
     }
 }

@@ -42,32 +42,10 @@ class ApcuFileCacheLoader extends FileLoader
     }
 
     /**
-     * Checksum saved in cache
-     *
-     * @param string $resource
-     *
-     * @return string
-     */
-    private function cacheChecksum(string $resource): string
-    {
-        return apcu_fetch($resource . '-checksum');
-    }
-
-    /**
-     * Set the cache checksum
-     *
-     * @param string $resource
-     * @param $checksum
-     *
-     * @return void
-     */
-    private function setCacheChecksum(string $resource, string $checksum): void
-    {
-        apcu_store($resource . '-checksum', $checksum);
-    }
-
-    /**
      * Return the cached messages
+     *
+     * The checksum and the messages share one entry: APCu may evict entries or fail to store them,
+     * and concurrent processes may interleave their writes, so separate entries could diverge.
      *
      * @param string $resource
      *
@@ -75,14 +53,17 @@ class ApcuFileCacheLoader extends FileLoader
      */
     private function cachedMessages(string $resource): array
     {
-        if ($this->cacheChecksum($resource) === $currentChecksum = $this->checksum($resource)) {
-            return apcu_fetch($resource . '-messages');
+        $cacheKey = $resource . '-catalogue';
+        $checksum = $this->checksum($resource);
+        $cached = apcu_fetch($cacheKey);
+
+        if (is_array($cached) && ($cached['checksum'] === $checksum)) {
+            return $cached['messages'];
         }
 
         $messages = $this->underlyingFileLoader->loadResource($resource);
 
-        apcu_store($resource . '-messages', $messages);
-        $this->setCacheChecksum($resource, $currentChecksum);
+        apcu_store($cacheKey, ['checksum' => $checksum, 'messages' => $messages]);
 
         return $messages;
     }

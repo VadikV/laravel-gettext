@@ -115,6 +115,10 @@ class ConfigManager
             $container->setHandler((string)$config['handler']);
         }
 
+        if (array_key_exists('apcu-cache', $config)) {
+            $container->setApcuCache((bool)$config['apcu-cache']);
+        }
+
         return $container;
     }
 }
